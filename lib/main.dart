@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'; // <-- Добавлен для kIsWeb
 import 'package:hive_flutter/hive_flutter.dart';
 import 'content.dart';
 import 'progress.dart';
@@ -11,7 +12,14 @@ import 'splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
+  
+  // Фикс для веба: используем уникальную папку, чтобы браузер не терял данные
+  if (kIsWeb) {
+    await Hive.initFlutter('dunaev_app_storage');
+  } else {
+    await Hive.initFlutter();
+  }
+  
   await Progress.init();
   final content = await Content.load();
   runApp(HistoApp(content: content));
@@ -25,7 +33,10 @@ class HistoApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Dunaev',
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      theme: ThemeData(
+        colorSchemeSeed: Colors.teal, 
+        useMaterial3: true,
+      ),
       home: SplashScreen(content: content),
     );
   }
