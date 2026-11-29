@@ -7,20 +7,17 @@ class OffsetPoint {
 }
 
 class Region {
-  final String type; // "polygon" или "point"
+  final String type;
   final Map<String, String> labels;
   final List<OffsetPoint> polygon;
   
   Region({required this.type, required this.labels, required this.polygon});
 
   factory Region.fromJson(Map<String, dynamic> j) => Region(
-        type: j['type'] as String? ?? 'polygon', // Если поля нет, считаем полигоном
+        type: j['type'] as String? ?? 'polygon',
         labels: Map<String, String>.from(j['labels'] as Map),
         polygon: (j['polygon'] as List)
-            .map((p) => OffsetPoint(
-                  (p['x'] as num).toDouble(),
-                  (p['y'] as num).toDouble(),
-                ))
+            .map((p) => OffsetPoint((p['x'] as num).toDouble(), (p['y'] as num).toDouble()))
             .toList(),
       );
 }
@@ -42,20 +39,10 @@ class Preparation {
   final Map<String, String> description;
 
   Preparation({
-    required this.slug,
-    required this.titles,
-    required this.organ,
-    required this.tissue,
-    required this.stain,
-    required this.magnification,
-    required this.topic,
-    required this.image,
-    this.imageMedium,
-    this.imageHigh,
-    required this.imageWidth,
-    required this.imageHeight,
-    required this.regions,
-    required this.description,
+    required this.slug, required this.titles, required this.organ, required this.tissue,
+    required this.stain, required this.magnification, required this.topic, required this.image,
+    this.imageMedium, this.imageHigh, required this.imageWidth, required this.imageHeight,
+    required this.regions, required this.description,
   });
 
   String get titleRu => titles['ru'] ?? slug;
@@ -73,9 +60,7 @@ class Preparation {
         imageHigh: j['image_high'] as String?,
         imageWidth: j['imageWidth'] as int? ?? 1024,
         imageHeight: j['imageHeight'] as int? ?? 768,
-        regions: (j['regions'] as List? ?? [])
-            .map((r) => Region.fromJson(r))
-            .toList(),
+        regions: (j['regions'] as List? ?? []).map((r) => Region.fromJson(r)).toList(),
         description: Map<String, String>.from(j['description'] as Map? ?? {'ru': ''}),
       );
 }
@@ -90,9 +75,7 @@ class Content {
     final j = jsonDecode(s) as Map<String, dynamic>;
     return Content(
       version: j['version'] as int,
-      preparations: (j['preparations'] as List)
-          .map((p) => Preparation.fromJson(p))
-          .toList(),
+      preparations: (j['preparations'] as List).map((p) => Preparation.fromJson(p)).toList(),
     );
   }
 }

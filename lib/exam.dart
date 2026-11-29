@@ -106,16 +106,24 @@ class _ExamScreenState extends State<ExamScreen> {
       
       await Future.delayed(const Duration(milliseconds: 1000));
       if (mounted) {
-        stage = 3;
-        selectedOption = null;
-        isCorrect = null;
-        regionFeedback = null;
-        setState(() {});
+        final polygonRegions = currentPrep.regions.where((r) => r.type == 'polygon').toList();
+        
+        if (polygonRegions.isNotEmpty) {
+          targetRegion = polygonRegions[_rng.nextInt(polygonRegions.length)];
+          stage = 3;
+          selectedOption = null;
+          isCorrect = null;
+          regionFeedback = null;
+          setState(() {});
+        } else {
+          stage = 4;
+          regionFeedback = '🎉 Отлично! Вы прошли этап 2.\nДля этого препарата нет полигональных структур для поиска.';
+          setState(() {});
+        }
       }
     }
   }
 
-  // === ОБНОВЛЕННЫЙ МЕТОД ПРОВЕРКИ ТАПА ===
   void _handleTap(TapDownDetails details, Size imageSize) async {
     if (stage != 3 || targetRegion == null) return;
 
@@ -124,23 +132,11 @@ class _ExamScreenState extends State<ExamScreen> {
     final tapY = scenePoint.dy / imageSize.height;
 
     bool isInside = false;
-
-    if (targetRegion!.type == 'point') {
-      // ЛОГИКА ДЛЯ ТОЧКИ
-      final point = targetRegion!.polygon.first;
-      final double hitRadius = 0.03; // 3% от ширины
-      final dist = sqrt(pow(tapX - point.x, 2) + pow(tapY - point.y, 2));
-      if (dist <= hitRadius) {
-        isInside = true;
-      }
-    } else {
-      // ЛОГИКА ДЛЯ ПОЛИГОНА
-      final poly = targetRegion!.polygon;
-      for (int i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        if (((poly[i].y > tapY) != (poly[j].y > tapY)) &&
-            (tapX < (poly[j].x - poly[i].x) * (tapY - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)) {
-          isInside = !isInside;
-        }
+    final poly = targetRegion!.polygon;
+    for (int i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      if (((poly[i].y > tapY) != (poly[j].y > tapY)) &&
+          (tapX < (poly[j].x - poly[i].x) * (tapY - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)) {
+        isInside = !isInside;
       }
     }
 
@@ -290,8 +286,11 @@ class _ExamScreenState extends State<ExamScreen> {
             children: options.map((o) {
               Color? color;
               if (selectedOption != null) {
-                if (o == (stage == 1 ? currentPrep.titleRu : targetRegion!.labels['ru'])) color = Colors.green.shade200;
-                else if (o == selectedOption) color = Colors.red.shade200;
+                if (o == (stage == 1 ? currentPrep.titleRu : targetRegion!.labels['ru'])) {
+                  color = Colors.green.shade200;
+                } else if (o == selectedOption) {
+                  color = Colors.red.shade200;
+                }
               }
               return Card(
                 margin: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 0),
@@ -320,15 +319,20 @@ class PolygonPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color..style = PaintingStyle.fill;
-    final path = Path();
+    final outlinePaint = Paint()
+      ..color = Colors.orange.shade700
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+
     if (polygon.isNotEmpty) {
-      // Если это точка, рисуем маленький кружок для подсветки
       if (polygon.length == 1) {
-        canvas.drawCircle(Offset(polygon[0].x * size.width, polygon[0].y * size.height), 20, paint);
+        final center = Offset(polygon[0].x * size.width, polygon[0].y * size.height);
+        canvas.drawCircle(center, 25, paint);
+        canvas.drawCircle(center, 25, outlinePaint);
         return;
       }
       
-      // Если полигон — рисуем фигуру
+      final path = Path();
       path.moveTo(polygon[0].x * size.width, polygon[0].y * size.height);
       for (int i = 1; i < polygon.length; i++) {
         path.lineTo(polygon[i].x * size.width, polygon[i].y * size.height);

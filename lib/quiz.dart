@@ -182,7 +182,7 @@ class _QuizScreenState extends State<QuizScreen> {
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Achievement',
-      barrierColor: Colors.black.withOpacity(0.8),
+      barrierColor: Colors.black.withValues(alpha: 0.8),
       transitionDuration: const Duration(milliseconds: 500),
       pageBuilder: (ctx, anim1, anim2) => const SizedBox(),
       transitionBuilder: (ctx, anim1, anim2, child) {
@@ -197,7 +197,7 @@ class _QuizScreenState extends State<QuizScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(colors: [Colors.amber.shade300, Colors.orange.shade600], begin: Alignment.topLeft, end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(24),
-                boxShadow: [BoxShadow(color: Colors.orange.withOpacity(0.6), blurRadius: 30, spreadRadius: 10)]
+                boxShadow: [BoxShadow(color: Colors.orange.withValues(alpha: 0.6), blurRadius: 30, spreadRadius: 10)]
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -246,7 +246,6 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
-  // === ОБНОВЛЕННЫЙ МЕТОД ПРОВЕРКИ ТАПА ===
   void _handleTap(TapDownDetails details, Size imageSize) async {
     if (!isRegionMode || currentRegionToFind == null) return;
 
@@ -257,18 +256,11 @@ class _QuizScreenState extends State<QuizScreen> {
     bool isInside = false;
 
     if (currentRegionToFind!.type == 'point') {
-      // ЛОГИКА ДЛЯ ТОЧКИ: проверяем расстояние
       final point = currentRegionToFind!.polygon.first;
-      // Радиус допуска — 3% от ширины картинки (обычно это ~30-40 пикселей)
       final double hitRadius = 0.03; 
-      
       final dist = sqrt(pow(tapX - point.x, 2) + pow(tapY - point.y, 2));
-      
-      if (dist <= hitRadius) {
-        isInside = true;
-      }
+      if (dist <= hitRadius) isInside = true;
     } else {
-      // ЛОГИКА ДЛЯ ПОЛИГОНА: Ray Casting
       final poly = currentRegionToFind!.polygon;
       for (int i = 0, j = poly.length - 1; i < poly.length; j = i++) {
         if (((poly[i].y > tapY) != (poly[j].y > tapY)) &&
